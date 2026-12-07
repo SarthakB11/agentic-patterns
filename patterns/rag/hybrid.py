@@ -6,9 +6,11 @@ compare scales (a cosine similarity and a BM25 score are not the same unit).
 It uses only each list's rank order: a chunk's fused score is the sum, over
 every list it appears in, of `1 / (k + rank)`, with `rank` starting at 1 and
 `k` a constant (60 is the default from Cormack et al., SIGIR 2009) that
-flattens the influence of any single very-high rank. A chunk that ranks
-respectably in both lists usually outranks a chunk that ranks first in one
-list and is absent from the other.
+flattens the influence of any single very-high rank. A chunk in both lists
+outranks a chunk that ranks first in one list and is absent from the other
+whenever its two ranks are each below 62 (at k = 60, 1/61 equals 2/122), so
+with short candidate lists the fused order is two tiers: chunks both
+retrievers found, then chunks only one found.
 """
 
 from __future__ import annotations

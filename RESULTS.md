@@ -162,9 +162,30 @@ gold passage ranked first).
 
 Two honest findings. Reranking an over-fetched shortlist recovered every
 first-rank miss and reached a perfect hit@1. And adding BM25 fusion to strong
-dense embeddings slightly lowered hit@1 on this set: the lexical signal pulls
-keyword-collision distractors up the list. Hybrid is not always better, and the
-reranker is what earns the top result.
+dense embeddings slightly lowered hit@1 on this set (see the correction below
+for why). Hybrid is not always better, and the reranker is what earns the top
+result.
+
+### Correction (December 2026)
+
+An earlier version of this section said the fusion lost a question because "the
+lexical signal pulls keyword-collision distractors up the list." Replaying the
+run offline from the embedding cache (all 30 dense and hybrid lists match the
+stored results, no API calls) shows that is wrong. Dense and hybrid disagree on
+first place for one question, q02, and the passage that beat the gold there is
+`retries#3`, which is not one of the eight planted distractors. It won BM25's
+first place on two function words, "if" and "off", each of which appears in one
+of the 28 passages and so gets the highest IDF the corpus allows. The gold
+passage ranks 19th in BM25, outside its top 8.
+
+The fusion could not recover it. With k = 60 and 8 candidates per list, a chunk
+present in both lists always outranks a chunk present in only one, so the fused
+list is two tiers. No value of k changes the q02 result (both chunks hold a first
+place in one list), fetching 16 or all 28 candidates leaves hybrid at 27/30, and
+removing scikit-learn's English stopwords leaves hybrid at 27/30 (another
+once-only word, "changes", takes over). Across all 30 questions a planted
+distractor took BM25's first place once (q07) and hybrid's first place never.
+The reranker reads the hybrid top 8, which held the gold on all 30 questions.
 
 ## Evaluation: a judge is only as good as the question you ask it
 
